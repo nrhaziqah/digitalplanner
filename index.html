@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>heartfaeries — Digital Planner</title>
-<!-- Updated: optional time fields for tasks, meeting minutes, and important dates -->
+<!-- Updated: optional times, restored Week view and complete Today dashboard; original database contract retained -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -109,6 +109,21 @@ body{
 .cc-modal-preview{border:0.5px solid var(--border);border-radius:16px;padding:10px;background:rgba(255,255,255,.42);margin-top:8px}.cc-preview-row{display:grid;grid-template-columns:90px 1fr;gap:10px;padding:6px 0;border-bottom:0.5px solid var(--border);font-size:11px}.cc-preview-row:last-child{border-bottom:0}.cc-preview-row b{color:var(--ink)}
 @media(max-width:700px){.content-summary-grid{grid-template-columns:repeat(2,1fr)}.cc-events-grid{grid-template-columns:1fr}.cc-row{grid-template-columns:70px minmax(0,1fr)}.cc-row>.cc-pill{grid-column:2;justify-self:start}}
 
+
+/* Restored weekly view */
+.week-grid{grid-template-columns:48px repeat(7,minmax(100px,1fr));min-width:780px;align-items:stretch}
+.week-hour-column{position:relative;grid-row:3;border-right:0.5px solid var(--border);background:rgba(255,252,248,.58)}
+.week-hour-column .week-cell{height:44px;border-right:none;overflow:visible}
+.week-hour-labels{grid-row:3}
+.week-event{border:0.5px solid rgba(255,255,255,.7);left:auto;right:auto;display:flex;flex-direction:column;align-items:flex-start;font-size:10px;padding:4px;cursor:pointer;line-height:1.2;min-width:0}
+.week-event .week-event-title{font-size:10px;font-weight:800;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
+.week-event .week-event-time{font-size:8px;opacity:.85;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.week-col-header{cursor:pointer}
+.week-all-day-cell{max-height:none;min-height:72px;overflow:visible}
+.week-chip{font-size:9px}
+.week-grid .today-column{background:rgba(242,234,245,.28)}
+.week-content-group{margin-top:4px;border-top:0.5px solid var(--border);padding-top:4px}
+@media(max-width:700px){.week-grid{min-width:780px}.week-wrap{padding-bottom:5px}.week-event .week-event-title{font-size:10px}}
 </style>
 </head>
 <body>
@@ -118,6 +133,7 @@ body{
   <div class="tabs anchor-tabs" aria-label="Page sections">
     <button class="tab active" onclick="scrollToSection('today-section')"><i class="ti ti-layout-dashboard" style="font-size:10px"></i> Today</button>
     <button class="tab" onclick="scrollToSection('month-section')">Month</button>
+    <button class="tab" onclick="scrollToSection('week-section')">Week</button>
     <button class="tab" onclick="scrollToSection('day-section')">Day</button>
     <button class="tab" onclick="scrollToSection('meetings-section')">Meetings</button>
     <button class="tab" onclick="scrollToSection('content-section')"><i class="ti ti-speakerphone" style="font-size:10px"></i> Content</button>
@@ -141,6 +157,7 @@ body{
   <section id="draft-recovery-area" aria-live="polite"></section>
   <section id="today-section" class="page-section"><div class="section-head"><div class="section-head-left"><div class="section-kicker">Dashboard</div><h2>Today at a glance</h2><div class="section-subtitle" id="today-label"></div></div></div><div id="dashboard-area"></div></section>
   <section id="month-section" class="page-section"><div class="section-head"><div class="section-head-left"><div class="section-kicker">Monthly</div><h2>Calendar</h2><div class="section-subtitle">Select a date to view its full details below.</div></div><div class="section-controls"><button class="btn-icon" onclick="navigateMonth(-1)"><i class="ti ti-chevron-left"></i></button><div class="section-label" id="month-label"></div><button class="btn-icon" onclick="navigateMonth(1)"><i class="ti ti-chevron-right"></i></button></div></div><div id="month-area"></div></section>
+  <section id="week-section" class="page-section"><div class="section-head"><div class="section-head-left"><div class="section-kicker">Weekly</div><h2>Week at a glance</h2><div class="section-subtitle">See all-day items and time blocks together. Select any item to edit.</div></div><div class="section-controls"><button class="btn-icon" onclick="navigateWeek(-1)" aria-label="Previous week"><i class="ti ti-chevron-left"></i></button><div class="section-label" id="week-label"></div><button class="btn-icon" onclick="navigateWeek(1)" aria-label="Next week"><i class="ti ti-chevron-right"></i></button></div></div><div id="week-area"></div></section>
   <section id="day-section" class="page-section"><div class="section-head"><div class="section-head-left"><div class="section-kicker">Daily</div><h2>Selected day</h2><div class="section-subtitle">Full detail for the chosen date.</div></div><div class="section-controls"><button class="btn-icon" onclick="navigateDay(-1)"><i class="ti ti-chevron-left"></i></button><div class="section-label" id="day-label"></div><button class="btn-icon" onclick="navigateDay(1)"><i class="ti ti-chevron-right"></i></button></div></div><div id="day-area"></div></section>
   <section id="meetings-section" class="page-section"><div class="section-head"><div class="section-head-left"><div class="section-kicker">Meeting minutes</div><h2>Meeting minutes</h2><div class="section-subtitle">Keep structured notes and follow-ups from discussions.</div></div><div class="section-controls"><button class="tool-btn" onclick="openMeetingModal(key(selectedDate))"><i class="ti ti-plus"></i> Add minutes</button></div></div><div id="meetings-area"></div></section>
   <section id="content-section" class="page-section"><div class="section-head"><div class="section-head-left"><div class="section-kicker">Content</div><h2>Content Calendar</h2><div class="section-subtitle">Your ER events and publicity items sync from the same Supabase account and also appear in Month and Day.</div></div><div class="section-controls"><button class="tool-btn" onclick="loadContentCalendarFromCloud()"><i class="ti ti-refresh"></i> Refresh</button><button class="tool-btn" onclick="openCCSingleModal()"><i class="ti ti-plus"></i> Single post</button><button class="tool-btn" onclick="openCCEventModal()"><i class="ti ti-sparkles"></i> Add event</button></div></div><div id="content-area"></div></section>
@@ -225,7 +242,7 @@ function getMeetingOccurrences(d){const dk=key(d);return (getDataByKey(dk).meeti
 function getAllMeetings(){const out=[];Object.keys(data).forEach(dk=>{if(!/^\d{4}-\d{1,2}-\d{1,2}$/.test(dk))return;const d=parseKey(dk);getDataByKey(dk).meetings.forEach((m,index)=>out.push({originDk:dk,index,item:m,date:d}))});return out.sort((a,b)=>b.date-a.date)}
 function isTaskDone(t,odk){if((t.recurrence||'none')==='none')return!!t.done;return!!(t.doneDates&&t.doneDates[odk])}
 function fmtDeadline(dl){if(!dl)return null;const[y,m,d]=dl.split('-').map(Number);const dd=new Date(y,m-1,d);const diff=daysBetween(today,dd);if(diff<0)return{label:`Overdue by ${-diff}d`,overdue:true,date:dd};if(diff===0)return{label:'Due today',overdue:false,date:dd};if(diff===1)return{label:'Due tomorrow',overdue:false,date:dd};return{label:`Due ${MONTHS[m-1].slice(0,3)} ${d}`,overdue:false,date:dd}}
-function getUpcomingDeadlines(limit){const out=[];Object.keys(data).forEach(dk=>{if(!/^\d{4}-\d{1,2}-\d{1,2}$/.test(dk))return;getDataByKey(dk).tasks.forEach((t,index)=>{if(!t.deadline)return;const dl=fmtDeadline(t.deadline);if(dl&&dl.date>=startOfDay(today)&&!isTaskDone(t,key(today)))out.push({originDk:dk,index,item:t,deadlineDate:dl.date})})});return out.sort((a,b)=>a.deadlineDate-b.deadlineDate).slice(0,limit)}
+function getUpcomingDeadlines(limit){const out=[];Object.keys(data).forEach(dk=>{if(!/^\d{4}-\d{1,2}-\d{1,2}$/.test(dk))return;getDataByKey(dk).tasks.forEach((t,index)=>{if(!t.deadline)return;const dl=fmtDeadline(t.deadline);if(dl&&dl.date>=startOfDay(today)&&!isTaskDone(t,key(dl.date)))out.push({originDk:dk,index,item:t,deadlineDate:dl.date})})});return out.sort((a,b)=>a.deadlineDate-b.deadlineDate).slice(0,limit)}
 function nextOccurrenceForImportant(item){if(!item.date)return null;const[y,m,d]=item.date.split('-').map(Number);const base=new Date(y,m-1,d);const r=normaliseRecurrence(item.recurrence,'yearly');const todayMid=startOfDay(today);if(r==='none')return base>=todayMid?base:null;for(let i=0;i<=370;i++){const c=new Date(todayMid);c.setDate(todayMid.getDate()+i);if(matchesRecurrence(base,c,r))return c}return null}
 function getUpcomingImportantDates(limit){return importantDates.map((item,index)=>({index,item:normaliseImportant(item),nextDate:nextOccurrenceForImportant(normaliseImportant(item))})).filter(x=>x.nextDate).sort((a,b)=>a.nextDate-b.nextDate).slice(0,limit)}
 function priorityRank(p){return p==='high'?0:p==='medium'?1:2}
@@ -260,10 +277,10 @@ function getDashboardTaskRoundup(limit=12){
   return carry.concat(todayItems).slice(0,limit);
 }
 function scrollToSection(id){el(id)?.scrollIntoView({behavior:'smooth',block:'start'})}
-function setActiveAnchor(id){const map={'today-section':'Today','month-section':'Month','day-section':'Day','meetings-section':'Meetings','content-section':'Content','data-section':'Data'};document.querySelectorAll('.anchor-tabs .tab').forEach(btn=>btn.classList.toggle('active',btn.textContent.trim().replace(/\s+/g,' ').split(' ').pop()===map[id]))}
-window.addEventListener('scroll',()=>{const sections=['today-section','month-section','day-section','meetings-section','content-section','data-section'];let current='today-section';sections.forEach(sec=>{const e=el(sec);if(e&&e.getBoundingClientRect().top<=130)current=sec});setActiveAnchor(current)},{passive:true});
-function navigateMonth(dir){monthCursor.setMonth(monthCursor.getMonth()+dir);render()}function navigateWeek(dir){weekCursor.setDate(weekCursor.getDate()+dir*7);render()}function navigateDay(dir){selectedDate.setDate(selectedDate.getDate()+dir);monthCursor=new Date(selectedDate);weekCursor=new Date(selectedDate);render();scrollToSection('day-section')}function goToday(){selectedDate=new Date(today);monthCursor=new Date(today);weekCursor=new Date(today);render();scrollToSection('today-section')}
-function render(){renderGreeting();renderAuth();renderDraftRecoveryBanner();renderDashboard(el('dashboard-area'));renderMonthly(el('month-area'));renderDaily(el('day-area'));renderMeetings(el('meetings-area'));renderDataTools(el('data-area'))}
+function setActiveAnchor(id){const map={'today-section':'Today','month-section':'Month','week-section':'Week','day-section':'Day','meetings-section':'Meetings','content-section':'Content','data-section':'Data'};document.querySelectorAll('.anchor-tabs .tab').forEach(btn=>btn.classList.toggle('active',btn.textContent.trim().replace(/\s+/g,' ').split(' ').pop()===map[id]))}
+window.addEventListener('scroll',()=>{const sections=['today-section','month-section','week-section','day-section','meetings-section','content-section','data-section'];let current='today-section';sections.forEach(sec=>{const e=el(sec);if(e&&e.getBoundingClientRect().top<=130)current=sec});setActiveAnchor(current)},{passive:true});
+function navigateMonth(dir){monthCursor=new Date(monthCursor.getFullYear(),monthCursor.getMonth()+dir,1);render()}function navigateWeek(dir){weekCursor.setDate(weekCursor.getDate()+dir*7);render()}function navigateDay(dir){selectedDate.setDate(selectedDate.getDate()+dir);monthCursor=new Date(selectedDate);weekCursor=new Date(selectedDate);render();scrollToSection('day-section')}function goToday(){selectedDate=new Date(today);monthCursor=new Date(today);weekCursor=new Date(today);render();scrollToSection('today-section')}
+function render(){renderGreeting();renderAuth();renderDraftRecoveryBanner();renderDashboard(el('dashboard-area'));renderMonthly(el('month-area'));renderWeekly(el('week-area'));renderDaily(el('day-area'));renderMeetings(el('meetings-area'));renderDataTools(el('data-area'))}
 function renderDashboard(area){if(!area)return;el('today-label').textContent=`${DAYS_LONG[today.getDay()]}, ${MONTHS[today.getMonth()]} ${today.getDate()}`;const todayTasks=getDashboardTaskRoundup(12),upcomingImportant=getUpcomingImportantDates(6);area.innerHTML=`<div class="dashboard-grid"><div class="section-card"><div class="section-title"><i class="ti ti-checks"></i> Today's tasks</div>${renderTaskRows(todayTasks)||'<div class="empty-note">No open or scheduled tasks today.</div>'}<button class="add-btn" onclick="openTaskModal('${key(today)}')"><i class="ti ti-plus"></i> Add task</button></div><div class="section-card"><div class="section-title"><i class="ti ti-star"></i> Important dates soon</div>${renderUpcomingImportantRows(upcomingImportant)||'<div class="empty-note">No upcoming important dates.</div>'}<button class="add-btn" onclick="openImportantModal()"><i class="ti ti-plus"></i> Add date</button></div></div>`}
 function renderMonthly(area){if(!area)return;const y=monthCursor.getFullYear(),m=monthCursor.getMonth();el('month-label').textContent=`${MONTHS[m]} ${y}`;const startDay=new Date(y,m,1).getDay();let html=`<div class="cal-grid">`;DAYS.forEach(d=>html+=`<div class="cal-header">${d}</div>`);let day=new Date(y,m,1-startDay);for(let i=0;i<42;i++){const d=new Date(day),inMonth=d.getMonth()===m,isToday=isSameDay(d,today),isSel=isSameDay(d,selectedDate);const previewItems=getMonthlyPreviewItems(d,getTaskOccurrences(d),getApptOccurrences(d),getImportantOccurrences(d),getMeetingOccurrences(d));let cls='cal-day'+(inMonth?'':' other-month')+(isToday?' today':'')+(isSel?' selected':'');html+=`<div class="${cls}" onclick="selectDay(${d.getFullYear()},${d.getMonth()},${d.getDate()})"><div class="day-num">${d.getDate()}</div>`;previewItems.slice(0,3).forEach(item=>html+=renderMonthChip(item));if(previewItems.length>3)html+=`<div class="cal-chip more-chip">+${previewItems.length-3}</div>`;html+=`</div>`;day.setDate(day.getDate()+1)}html+=`</div><div class="legend"><span><span class="legend-dot" style="background:var(--plum)"></span>Task</span><span><span class="legend-dot" style="background:var(--sage)"></span>Appointment</span><span><span class="legend-dot" style="background:var(--gold)"></span>Important date</span><span><span class="legend-dot" style="background:var(--slate)"></span>Meeting minutes</span></div>`;area.innerHTML=html}
 function selectDay(y,m,d){selectedDate=new Date(y,m,d);monthCursor=new Date(y,m,d);weekCursor=new Date(y,m,d);render();scrollToSection('day-section')}
@@ -473,15 +490,29 @@ function renderWeeklyAllDayCell(d){
 }
 function renderWeekly(area){
   if(!area)return;
-  const dow=weekCursor.getDay(),weekStart=new Date(weekCursor);weekStart.setDate(weekCursor.getDate()-dow);const weekEnd=new Date(weekStart);weekEnd.setDate(weekStart.getDate()+6);
-  el('week-label').textContent=`${MONTHS[weekStart.getMonth()].slice(0,3)} ${weekStart.getDate()} – ${MONTHS[weekEnd.getMonth()].slice(0,3)} ${weekEnd.getDate()}`;
-  const timedByDay=[];for(let i=0;i<7;i++){const d=new Date(weekStart);d.setDate(weekStart.getDate()+i);timedByDay.push(getTimedWeeklyItems(d))}
-  let html=`<div class="week-wrap"><div class="week-grid"><div class="week-corner"></div>`;
-  for(let i=0;i<7;i++){const d=new Date(weekStart);d.setDate(weekStart.getDate()+i);html+=`<div class="week-col-header${isSameDay(d,today)?' today-col':''}">${DAYS[i]}<span class="wday-num">${d.getDate()}</span></div>`}
-  html+=`<div class="week-all-day-label">All‑day<br><span>Items</span></div>`;
-  for(let i=0;i<7;i++){const d=new Date(weekStart);d.setDate(weekStart.getDate()+i);html+=renderWeeklyAllDayCell(d)}
-  ALL_HOURS.forEach(hr=>{html+=`<div class="time-label">${fmtHour(hr)}</div>`;for(let i=0;i<7;i++){const d=new Date(weekStart);d.setDate(weekStart.getDate()+i);const timed=timedByDay[i].filter(o=>(o.startHour??9)===hr);html+=`<div class="week-cell" onclick="selectDay(${d.getFullYear()},${d.getMonth()},${d.getDate()})">`;timed.forEach((o,idx)=>{const span=Math.max(1,(o.endHour??hr+1)-hr),h=Math.max(16,44*span-4-idx*4),c=o.color;html+=`<div class="week-event" onclick="event.stopPropagation();${timedWeeklyItemClick(o)}" style="background:${c.bg};color:${c.text};top:${2+idx*14}px;height:${h}px;z-index:${2+idx}" title="${escHtml(o.title)} · ${timeRangeLabel(o)}"><i class="ti ${o.icon}"></i>${escHtml(o.title).slice(0,10)}</div>`});html+=`</div>`}});
-  html+=`</div></div>`;area.innerHTML=html;
+  const weekStart=startOfDay(weekCursor);weekStart.setDate(weekStart.getDate()-weekStart.getDay());
+  const weekEnd=new Date(weekStart);weekEnd.setDate(weekStart.getDate()+6);
+  el('week-label').textContent=`${MONTHS[weekStart.getMonth()].slice(0,3)} ${weekStart.getDate()} – ${MONTHS[weekEnd.getMonth()].slice(0,3)} ${weekEnd.getDate()}, ${weekEnd.getFullYear()}`;
+  const days=Array.from({length:7},(_,i)=>{const d=new Date(weekStart);d.setDate(d.getDate()+i);return d});
+  let html='<div class="week-wrap"><div class="week-grid"><div class="week-corner"></div>';
+  days.forEach(d=>{html+=`<div class="week-col-header${isSameDay(d,today)?' today-col':''}" onclick="selectDay(${d.getFullYear()},${d.getMonth()},${d.getDate()})">${DAYS[d.getDay()]}<span class="wday-num">${d.getDate()}</span></div>`});
+  html+='<div class="week-all-day-label">All-day<br><span>Items</span></div>';
+  days.forEach(d=>{
+    let cell=renderWeeklyAllDayCell(d),content=ccItemsOnDate(d);
+    if(content.length){let chips='<div class="week-content-group">';content.forEach(it=>{const st=ccKindStyle(it);chips+=`<div class="week-chip" onclick="event.stopPropagation();openCCItemModal('${escHtml(it.id)}')" style="background:${st.bg};color:${st.color}" title="${escHtml(it.title)}"><i class="ti ${st.icon}"></i><span>${escHtml(it.title)}</span></div>`});cell=cell.slice(0,-6)+chips+'</div></div>'}
+    html+=cell
+  });
+  html+='<div class="week-hour-labels">'+ALL_HOURS.map(h=>`<div class="time-label">${fmtHour(h)}</div>`).join('')+'</div>';
+  days.forEach(d=>{
+    const dayItems=getTimedWeeklyItems(d).map(o=>({...o,startHour:Math.max(HOUR_START,Number(o.startHour)),endHour:Math.min(HOUR_END,Number(o.endHour))})).filter(o=>Number.isFinite(o.startHour)&&o.endHour>o.startHour).sort((a,b)=>a.startHour-b.startHour||b.endHour-a.endHour);
+    const groups=[];let group=[],end=-Infinity;
+    dayItems.forEach(o=>{if(group.length&&o.startHour>=end){groups.push(group);group=[];end=-Infinity}group.push(o);end=Math.max(end,o.endHour)});if(group.length)groups.push(group);
+    html+=`<div class="week-hour-column${isSameDay(d,today)?' today-column':''}">`+ALL_HOURS.map(()=>`<div class="week-cell" onclick="selectDay(${d.getFullYear()},${d.getMonth()},${d.getDate()})"></div>`).join('');
+    groups.forEach(items=>{const laneEnds=[];items.forEach(o=>{let lane=laneEnds.findIndex(e=>e<=o.startHour);if(lane<0)lane=laneEnds.length;laneEnds[lane]=o.endHour;o.lane=lane});
+      items.forEach(o=>{const c=o.color||APPT_COLORS[0],left=o.lane*100/laneEnds.length,width=100/laneEnds.length,top=(o.startHour-HOUR_START)*44,height=(o.endHour-o.startHour)*44;html+=`<div class="week-event" onclick="event.stopPropagation();${timedWeeklyItemClick(o)}" style="background:${c.bg};color:${c.text};left:calc(${left}% + 1px);width:calc(${width}% - 2px);top:${top+1}px;height:${height-2}px" title="${escHtml(o.title)} · ${timeRangeLabel(o)}"><span class="week-event-title">${escHtml(o.title)}</span><span class="week-event-time">${timeRangeLabel(o)}</span></div>`})
+    });html+='</div>'
+  });
+  area.innerHTML=html+'</div></div>';
 }
 
 /* Override rows so optional times are visible wherever items appear. */
@@ -610,7 +641,16 @@ renderPreviewRow=function(item){if(item.type==='content'){const it=contentItems.
 
 /* Add content to Today and Day without removing existing planner features. */
 const _plannerDashboard=renderDashboard;
-renderDashboard=function(area){_plannerDashboard(area);const grid=area?.querySelector('.dashboard-grid');if(!grid)return;const todays=ccItemsOnDate(today);const card=document.createElement('div');card.className='section-card';card.innerHTML=`<div class="section-title"><i class="ti ti-speakerphone"></i> Content due today</div>${ccContentRows(todays)}<button class="add-btn" onclick="scrollToSection('content-section')"><i class="ti ti-arrow-right"></i> Open Content Calendar</button>`;grid.appendChild(card)}
+renderDashboard=function(area){
+  _plannerDashboard(area);const grid=area?.querySelector('.dashboard-grid');if(!grid)return;
+  const cards=[
+    {title:"Today's appointments",icon:'ti-calendar-event',body:renderApptRows(getApptOccurrences(today).sort((a,b)=>a.item.startHour-b.item.startHour))||'<div class="empty-note">No appointments today.</div>',action:`<button class="add-btn" onclick="openApptModal('${key(today)}')"><i class="ti ti-plus"></i> Add appointment</button>`},
+    {title:"Upcoming deadlines",icon:'ti-flag',body:renderUpcomingDeadlineRows(getUpcomingDeadlines(8))||'<div class="empty-note">No upcoming deadlines.</div>',action:`<button class="add-btn" onclick="openTaskModal('${key(today)}')"><i class="ti ti-plus"></i> Add task</button>`},
+    {title:"Today's meetings",icon:'ti-notebook',body:renderMeetingRows(getMeetingOccurrences(today))||'<div class="empty-note">No meeting minutes today.</div>',action:`<button class="add-btn" onclick="openMeetingModal('${key(today)}')"><i class="ti ti-plus"></i> Add minutes</button>`},
+    {title:"Content due today",icon:'ti-speakerphone',body:ccContentRows(ccItemsOnDate(today)),action:'<button class="add-btn" onclick="scrollToSection(\'content-section\')"><i class="ti ti-arrow-right"></i> Open Content Calendar</button>'}
+  ];
+  cards.forEach(({title,icon,body,action})=>{const card=document.createElement('div');card.className='section-card';card.innerHTML=`<div class="section-title"><i class="ti ${icon}"></i> ${title}</div>${body}${action}`;grid.appendChild(card)});
+}
 const _plannerDaily=renderDaily;
 renderDaily=function(area){_plannerDaily(area);const grid=area?.querySelector('.daily-grid');if(!grid)return;const list=ccItemsOnDate(selectedDate);const card=document.createElement('div');card.className='section-card';card.innerHTML=`<div class="section-title"><i class="ti ti-speakerphone"></i> Content Calendar</div>${ccContentRows(list)}${list.length?'':'<div class="empty-note">No content scheduled for this day.</div>'}`;grid.appendChild(card)}
 
@@ -618,7 +658,7 @@ renderDaily=function(area){_plannerDaily(area);const grid=area?.querySelector('.
 const _plannerRender=render;
 render=function(){_plannerRender();renderContentSection(el('content-area'))}
 
-render();initSupabaseAuth();setInterval(renderGreeting,60000);
+render();initSupabaseAuth();setInterval(()=>{const now=new Date(),newDay=!isSameDay(now,today);if(newDay){today.setTime(now.getTime());render()}else renderGreeting()},60000);
 </script>
 </body>
 </html>

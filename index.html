@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>heartfaeries — Digital Planner</title>
-<!-- heartfaeries 2.0: command centre, workspaces and projects; existing Supabase tables retained -->
+<!-- heartfaeries 2.1: dedicated leave planner, calendar highlights and recorded leave totals -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -189,6 +189,46 @@ body{
 @media(max-width:900px){.tabs{justify-content:flex-start;flex:0 1 auto}.nav{justify-content:center}.nav-right{margin-left:auto}.workspace-option{font-size:11px}}
 @media(max-width:700px){.command-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-columns,.project-grid{grid-template-columns:1fr}.workspace-bar{gap:5px}.workspace-option{padding:8px 11px}.page-section{scroll-margin-top:110px}.nav-right{margin-left:0}}
 
+/* Leave is represented as an informational work-calendar overlay. */
+:root{--leave-accent:#59836e;--leave-bg:#e4f1e8;--leave-ink:#2e5a44}
+.leave-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.leave-year{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:800;color:var(--ink)}
+.leave-year .btn-icon{width:30px;height:30px}
+.leave-summary{display:grid;grid-template-columns:1.15fr 2fr;gap:12px;align-items:stretch;margin-bottom:12px}
+.leave-total{background:linear-gradient(135deg,var(--leave-bg),rgba(255,252,248,.8));border:1px solid rgba(89,131,110,.20)}
+.leave-total-num{font-size:40px;font-weight:800;letter-spacing:-.065em;color:var(--leave-ink);margin:5px 0 1px}
+.leave-type-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:8px}
+.leave-summary-tile{padding:11px 12px;border:1px solid var(--border);background:rgba(255,252,248,.54);border-radius:14px;min-width:0}
+.leave-summary-tile strong{font-size:22px;color:var(--ink);letter-spacing:-.04em;display:block}
+.leave-summary-tile span{font-size:10px;color:var(--ink2);font-weight:700;display:block;margin-top:3px}
+.leave-list{display:flex;flex-direction:column;gap:8px}
+.leave-row{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--border);border-radius:15px;padding:11px;background:rgba(255,255,255,.38);cursor:pointer}
+.leave-row:hover{background:var(--cream)}
+.leave-icon{width:29px;height:29px;display:flex;align-items:center;justify-content:center;background:var(--leave-bg);color:var(--leave-ink);border-radius:9px;flex:none}
+.leave-description{flex:1;min-width:0}
+.leave-label{font-size:13px;font-weight:800;color:var(--ink)}
+.leave-meta{display:flex;flex-wrap:wrap;gap:6px;font-size:11px;color:var(--ink2);margin-top:4px}
+.leave-duration{font-size:11px;color:var(--leave-ink);font-weight:800;white-space:nowrap}
+.leave-pill{border-radius:999px;padding:2px 6px;background:var(--leave-bg);color:var(--leave-ink);font-size:9px;font-weight:800;white-space:nowrap}
+.leave-notes{font-size:11px;line-height:1.5;color:var(--ink2);white-space:pre-wrap;overflow-wrap:anywhere;margin-top:6px}
+.leave-banner{border:1px solid rgba(89,131,110,.23);background:var(--leave-bg);border-radius:16px;padding:11px 14px;margin:10px 0;display:flex;justify-content:space-between;align-items:center;gap:9px;color:var(--leave-ink);flex-wrap:wrap}
+.leave-banner strong{font-size:13px;font-weight:800}
+.leave-banner .tool-btn{color:var(--leave-ink);border-color:rgba(89,131,110,.3);padding:6px 10px}
+.leave-banner .tool-btn:hover{background:var(--leave-ink);color:#fff}
+.cal-day.leave-full{background:linear-gradient(135deg,rgba(228,241,232,.95),rgba(255,252,248,.56));border-color:rgba(89,131,110,.26)}
+.cal-day.leave-half{background:linear-gradient(135deg,rgba(228,241,232,.95) 0%,rgba(228,241,232,.75) 48%,rgba(255,252,248,.74) 55%);border-color:rgba(89,131,110,.26)}
+.cal-day.leave-full.selected,.cal-day.leave-half.selected{border-color:var(--gold)}
+.cal-chip.leave-chip,.week-chip.leave-chip{background:var(--leave-bg);color:var(--leave-ink);font-weight:850;cursor:pointer;border:1px solid rgba(89,131,110,.20)}
+.week-col-header.leave-full,.week-all-day-cell.leave-full,.week-hour-column.leave-full{background:rgba(228,241,232,.70)}
+.week-col-header.leave-half,.week-all-day-cell.leave-half,.week-hour-column.leave-half{background:rgba(228,241,232,.36)}
+.week-hour-column.leave-full .week-cell,.week-hour-column.leave-half .week-cell{background:transparent}
+.leave-check-row{display:flex;align-items:center;gap:9px;font-size:12px;color:var(--ink2);font-weight:700;padding:5px 0}
+.leave-check-row input{width:15px!important;height:15px;accent-color:var(--sage-d)}
+.leave-excluded-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}.leave-excluded-list .tool-btn{padding:5px 8px;font-size:10px}
+.leave-preview{border:1px solid rgba(89,131,110,.22);background:var(--leave-bg);color:var(--leave-ink);padding:11px;border-radius:13px;font-size:12px;font-weight:750;margin-top:10px}
+.leave-preview.error{background:var(--rose-l);color:var(--rose-d)}
+@media(max-width:700px){.leave-summary{grid-template-columns:1fr}.leave-type-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.leave-row{gap:7px}.leave-duration{font-size:10px}}
+
 </style>
 </head>
 <body>
@@ -198,6 +238,7 @@ body{
   <div class="tabs anchor-tabs" aria-label="Page sections">
     <button class="tab active" onclick="scrollToSection('today-section')"><i class="ti ti-layout-dashboard" style="font-size:10px"></i> Today</button>
     <button class="tab" onclick="scrollToSection('projects-section')">Projects</button>
+    <button class="tab" onclick="scrollToSection('leave-section')">Leave</button>
     <button class="tab" onclick="scrollToSection('month-section')">Month</button>
     <button class="tab" onclick="scrollToSection('week-section')">Week</button>
     <button class="tab" onclick="scrollToSection('day-section')">Day</button>
@@ -205,7 +246,7 @@ body{
     <button class="tab" onclick="scrollToSection('content-section')"><i class="ti ti-speakerphone" style="font-size:10px"></i> Content</button>
     <button class="tab" onclick="scrollToSection('data-section')">Data</button>
   </div>
-  <div class="nav-right"><select id="hf-nav-workspace" class="nav-workspace" aria-label="Current workspace" onchange="hfPickWorkspace(this.value)"><option value="all">Everything</option><option value="work">Work</option><option value="studies">Studies</option><option value="family">Family</option><option value="finance">Finances</option><option value="personal">Personal</option></select><span class="build-tag" title="Planner version">v2.0</span><button class="btn-icon" onclick="openTaskModal(key(today))" title="Quick add task" aria-label="Quick add task"><i class="ti ti-plus"></i></button><button class="btn-icon" onclick="goToday()" title="Go to today"><i class="ti ti-calendar-event"></i></button></div>
+  <div class="nav-right"><select id="hf-nav-workspace" class="nav-workspace" aria-label="Current workspace" onchange="hfPickWorkspace(this.value)"><option value="all">Everything</option><option value="work">Work</option><option value="studies">Studies</option><option value="family">Family</option><option value="finance">Finances</option><option value="personal">Personal</option></select><span class="build-tag" title="Planner version">v2.1</span><button class="btn-icon" onclick="openTaskModal(key(today))" title="Quick add task" aria-label="Quick add task"><i class="ti ti-plus"></i></button><button class="btn-icon" onclick="goToday()" title="Go to today"><i class="ti ti-calendar-event"></i></button></div>
 </nav>
 </div>
 <div class="planner">
@@ -223,9 +264,10 @@ body{
   <section id="draft-recovery-area" aria-live="polite"></section>
   <section id="today-section" class="page-section"><div class="section-head"><div class="section-head-left"><div class="section-kicker">Dashboard</div><h2>Today at a glance</h2><div class="section-subtitle" id="today-label"></div></div></div><div id="dashboard-area"></div></section>
   <section id="projects-section" class="page-section"><div class="section-head"><div class="section-head-left"><h2>Projects</h2><div class="section-subtitle">Track milestones and connect them to your planner tasks.</div></div><div class="section-controls"><button class="tool-btn" onclick="hfOpenProject()"><i class="ti ti-plus"></i> New project</button></div></div><div id="projects-area"></div></section>
+  <section id="leave-section" class="page-section"><div class="section-head"><div class="section-head-left"><h2>Leave planner</h2><div class="section-subtitle">Record your time off and see it alongside your work commitments.</div></div><div class="section-controls"><button class="tool-btn" onclick="hlOpenLeave()"><i class="ti ti-plus"></i> Add leave</button></div></div><div id="leave-area"></div></section>
   <section id="month-section" class="page-section"><div class="section-head"><div class="section-head-left"><div class="section-kicker">Monthly</div><h2>Calendar</h2><div class="section-subtitle">Select a date to view its full details below.</div></div><div class="section-controls"><button class="btn-icon" onclick="navigateMonth(-1)"><i class="ti ti-chevron-left"></i></button><div class="section-label" id="month-label"></div><button class="btn-icon" onclick="navigateMonth(1)"><i class="ti ti-chevron-right"></i></button></div></div><div id="month-area"></div></section>
   <section id="week-section" class="page-section"><div class="section-head"><div class="section-head-left"><div class="section-kicker">Weekly</div><h2>Week at a glance</h2><div class="section-subtitle">See all-day items and time blocks together. Select any item to edit.</div></div><div class="section-controls"><button class="btn-icon" onclick="navigateWeek(-1)" aria-label="Previous week"><i class="ti ti-chevron-left"></i></button><div class="section-label" id="week-label"></div><button class="btn-icon" onclick="navigateWeek(1)" aria-label="Next week"><i class="ti ti-chevron-right"></i></button></div></div><div id="week-area"></div></section>
-  <section id="day-section" class="page-section"><div class="section-head"><div class="section-head-left"><div class="section-kicker">Daily</div><h2>Selected day</h2><div class="section-subtitle">Full detail for the chosen date.</div></div><div class="section-controls"><button class="btn-icon" onclick="navigateDay(-1)"><i class="ti ti-chevron-left"></i></button><div class="section-label" id="day-label"></div><button class="btn-icon" onclick="navigateDay(1)"><i class="ti ti-chevron-right"></i></button></div></div><div id="day-area"></div></section>
+  <section id="day-section" class="page-section"><div class="section-head"><div class="section-head-left"><div class="section-kicker">Daily</div><h2>Selected day</h2><div class="section-subtitle">Full detail for the chosen date.</div></div><div class="section-controls"><button class="btn-icon" onclick="navigateDay(-1)"><i class="ti ti-chevron-left"></i></button><div class="section-label" id="day-label"></div><button class="btn-icon" onclick="navigateDay(1)"><i class="ti ti-chevron-right"></i></button><button id="hl-day-add" class="tool-btn" onclick="hlOpenLeave('',toInputDate(selectedDate))"><i class="ti ti-calendar-off"></i> Leave</button></div></div><div id="day-area"></div></section>
   <section id="meetings-section" class="page-section"><div class="section-head"><div class="section-head-left"><div class="section-kicker">Meeting minutes</div><h2>Meeting minutes</h2><div class="section-subtitle">Keep structured notes and follow-ups from discussions.</div></div><div class="section-controls"><button class="tool-btn" onclick="openMeetingModal(key(selectedDate))"><i class="ti ti-plus"></i> Add minutes</button></div></div><div id="meetings-area"></div></section>
   <section id="content-section" class="page-section"><div class="section-head"><div class="section-head-left"><div class="section-kicker">Content</div><h2>Content Calendar</h2><div class="section-subtitle">Your ER events and publicity items sync from the same Supabase account and also appear in Month and Day.</div></div><div class="section-controls"><button class="tool-btn" onclick="loadContentCalendarFromCloud()"><i class="ti ti-refresh"></i> Refresh</button><button class="tool-btn" onclick="openCCSingleModal()"><i class="ti ti-plus"></i> Single post</button><button class="tool-btn" onclick="openCCEventModal()"><i class="ti ti-sparkles"></i> Add event</button></div></div><div id="content-area"></div></section>
   <section id="data-section" class="page-section"><div class="section-head"><div class="section-head-left"><div class="section-kicker">Data</div><h2>Important dates &amp; tools</h2><div class="section-subtitle">Manage recurring dates, export, import, or clear planner data.</div></div></div><div id="data-area"></div></section>
@@ -344,16 +386,16 @@ function getDashboardTaskRoundup(limit=12){
   return carry.concat(todayItems).slice(0,limit);
 }
 function scrollToSection(id){el(id)?.scrollIntoView({behavior:'smooth',block:'start'})}
-function setActiveAnchor(id){const map={'today-section':'Today','projects-section':'Projects','month-section':'Month','week-section':'Week','day-section':'Day','meetings-section':'Meetings','content-section':'Content','data-section':'Data'};document.querySelectorAll('.anchor-tabs .tab').forEach(btn=>btn.classList.toggle('active',btn.textContent.trim().replace(/\s+/g,' ').split(' ').pop()===map[id]))}
-window.addEventListener('scroll',()=>{const sections=['today-section','projects-section','month-section','week-section','day-section','meetings-section','content-section','data-section'];let current='today-section';sections.forEach(sec=>{const e=el(sec);if(e&&e.getBoundingClientRect().top<=130)current=sec});setActiveAnchor(current)},{passive:true});
+function setActiveAnchor(id){const map={'today-section':'Today','projects-section':'Projects','leave-section':'Leave','month-section':'Month','week-section':'Week','day-section':'Day','meetings-section':'Meetings','content-section':'Content','data-section':'Data'};document.querySelectorAll('.anchor-tabs .tab').forEach(btn=>btn.classList.toggle('active',btn.textContent.trim().replace(/\s+/g,' ').split(' ').pop()===map[id]))}
+window.addEventListener('scroll',()=>{const sections=['today-section','projects-section','leave-section','month-section','week-section','day-section','meetings-section','content-section','data-section'];let current='today-section';sections.forEach(sec=>{const e=el(sec);if(e&&e.getBoundingClientRect().top<=130)current=sec});setActiveAnchor(current)},{passive:true});
 function navigateMonth(dir){monthCursor=new Date(monthCursor.getFullYear(),monthCursor.getMonth()+dir,1);render()}function navigateWeek(dir){weekCursor.setDate(weekCursor.getDate()+dir*7);render()}function navigateDay(dir){selectedDate.setDate(selectedDate.getDate()+dir);monthCursor=new Date(selectedDate);weekCursor=new Date(selectedDate);render();scrollToSection('day-section')}function goToday(){selectedDate=new Date(today);monthCursor=new Date(today);weekCursor=new Date(today);render();scrollToSection('today-section')}
 function render(){renderGreeting();renderAuth();renderDraftRecoveryBanner();renderDashboard(el('dashboard-area'));renderMonthly(el('month-area'));renderWeekly(el('week-area'));renderDaily(el('day-area'));renderMeetings(el('meetings-area'));renderDataTools(el('data-area'))}
 function renderDashboard(area){if(!area)return;el('today-label').textContent=`${DAYS_LONG[today.getDay()]}, ${MONTHS[today.getMonth()]} ${today.getDate()}`;const todayTasks=getDashboardTaskRoundup(12),upcomingImportant=getUpcomingImportantDates(6);area.innerHTML=`<div class="dashboard-grid"><div class="section-card"><div class="section-title"><i class="ti ti-checks"></i> Today's tasks</div>${renderTaskRows(todayTasks)||'<div class="empty-note">No open or scheduled tasks today.</div>'}<button class="add-btn" onclick="openTaskModal('${key(today)}')"><i class="ti ti-plus"></i> Add task</button></div><div class="section-card"><div class="section-title"><i class="ti ti-star"></i> Important dates soon</div>${renderUpcomingImportantRows(upcomingImportant)||'<div class="empty-note">No upcoming important dates.</div>'}<button class="add-btn" onclick="openImportantModal()"><i class="ti ti-plus"></i> Add date</button></div></div>`}
-function renderMonthly(area){if(!area)return;const y=monthCursor.getFullYear(),m=monthCursor.getMonth();el('month-label').textContent=`${MONTHS[m]} ${y}`;const startDay=new Date(y,m,1).getDay();let html=`<div class="cal-grid">`;DAYS.forEach(d=>html+=`<div class="cal-header">${d}</div>`);let day=new Date(y,m,1-startDay);for(let i=0;i<42;i++){const d=new Date(day),inMonth=d.getMonth()===m,isToday=isSameDay(d,today),isSel=isSameDay(d,selectedDate);const previewItems=getMonthlyPreviewItems(d,getTaskOccurrences(d),getApptOccurrences(d),getImportantOccurrences(d),getMeetingOccurrences(d));let cls='cal-day'+(inMonth?'':' other-month')+(isToday?' today':'')+(isSel?' selected':'');html+=`<div class="${cls}" onclick="selectDay(${d.getFullYear()},${d.getMonth()},${d.getDate()})"><div class="day-num">${d.getDate()}</div>`;previewItems.slice(0,3).forEach(item=>html+=renderMonthChip(item));if(previewItems.length>3)html+=`<div class="cal-chip more-chip">+${previewItems.length-3}</div>`;html+=`</div>`;day.setDate(day.getDate()+1)}html+=`</div><div class="legend"><span><span class="legend-dot" style="background:var(--plum)"></span>Task</span><span><span class="legend-dot" style="background:var(--sage)"></span>Appointment</span><span><span class="legend-dot" style="background:var(--gold)"></span>Important date</span><span><span class="legend-dot" style="background:var(--slate)"></span>Meeting minutes</span></div>`;area.innerHTML=html}
+function renderMonthly(area){if(!area)return;const y=monthCursor.getFullYear(),m=monthCursor.getMonth();el('month-label').textContent=`${MONTHS[m]} ${y}`;const startDay=new Date(y,m,1).getDay();let html=`<div class="cal-grid">`;DAYS.forEach(d=>html+=`<div class="cal-header">${d}</div>`);let day=new Date(y,m,1-startDay);for(let i=0;i<42;i++){const d=new Date(day),inMonth=d.getMonth()===m,isToday=isSameDay(d,today),isSel=isSameDay(d,selectedDate);const previewItems=getMonthlyPreviewItems(d,getTaskOccurrences(d),getApptOccurrences(d),getImportantOccurrences(d),getMeetingOccurrences(d));let cls='cal-day'+(inMonth?'':' other-month')+(isToday?' today':'')+(isSel?' selected':'')+hlDayClass(d);html+=`<div class="${cls}" onclick="selectDay(${d.getFullYear()},${d.getMonth()},${d.getDate()})"><div class="day-num">${d.getDate()}</div>`;previewItems.slice(0,3).forEach(item=>html+=renderMonthChip(item));if(previewItems.length>3)html+=`<div class="cal-chip more-chip">+${previewItems.length-3}</div>`;html+=`</div>`;day.setDate(day.getDate()+1)}html+=`</div><div class="legend"><span><span class="legend-dot" style="background:var(--plum)"></span>Task</span><span><span class="legend-dot" style="background:var(--sage)"></span>Appointment</span><span><span class="legend-dot" style="background:var(--gold)"></span>Important date</span><span><span class="legend-dot" style="background:var(--slate)"></span>Meeting minutes</span>${hlVisible()?'<span><span class="legend-dot" style="background:var(--leave-accent)"></span>Leave</span>':''}</div>`;area.innerHTML=html}
 function selectDay(y,m,d){selectedDate=new Date(y,m,d);monthCursor=new Date(y,m,d);weekCursor=new Date(y,m,d);render();scrollToSection('day-section')}
 function getMonthlyPreviewItems(d,tasks,appts,imps,meetings){const items=[];appts.forEach(o=>{const a=o.item,c=APPT_COLORS[a.color??0];items.push({type:'appointment',originDk:o.originDk,index:o.index,text:a.text,meta:`${fmtHour(a.startHour??9)}`,icon:a.icon||'ti-calendar-event',bg:c.bg,color:c.text})});meetings.forEach(o=>{const c=APPT_COLORS[MEETING_COLOR_INDEX];items.push({type:'meeting',originDk:o.originDk,index:o.index,text:o.item.title,meta:'Meeting minutes',icon:'ti-notebook',bg:c.bg,color:c.text})});imps.forEach(o=>{const id=o.item,c=DATE_COLORS[id.color??2];items.push({type:'important',importantIndex:o.index,text:id.title,meta:id.category||'',icon:id.icon||'ti-star',bg:c.bg,color:c.text})});tasks.forEach(o=>{const t=o.item,done=isTaskDone(t,o.occurrenceDk),c=TASK_COLORS[t.color??0]||TASK_COLORS[0];items.push({type:'task',originDk:o.originDk,index:o.index,occurrenceDk:o.occurrenceDk,text:t.text,meta:PRIORITY_LABELS[t.priority||'medium'],icon:done?'ti-check':'ti-checks',bg:c.bg,color:c.text,done})});return items}
 function renderMonthChip(item){return`<div class="cal-chip" style="background:${item.bg};color:${item.color}" title="${escHtml(item.text)}"><i class="ti ${item.icon}"></i><span style="overflow:hidden;text-overflow:ellipsis">${escHtml(item.text)}</span></div>`}
-function openDayPreview(y,m,d,event){if(event)event.stopPropagation();const date=new Date(y,m,d);selectedDate=new Date(date);render();const dk=key(date);const items=getMonthlyPreviewItems(date,getTaskOccurrences(date),getApptOccurrences(date),getImportantOccurrences(date),getMeetingOccurrences(date));const rows=items.map(item=>renderPreviewRow(item)).join('')||`<div class="empty-note" style="padding:12px">Nothing planned for this date yet.</div>`;el('modal-root').innerHTML=`<div class="modal-overlay" onclick="if(event.target===this)closeModal()"><div class="modal"><h3><i class="ti ti-calendar-search"></i> ${DAYS[date.getDay()]}, ${MONTHS[date.getMonth()]} ${date.getDate()}</h3><div class="preview-date">A preview of this day's items.</div><div class="preview-list">${rows}</div><div class="preview-actions"><button class="tool-btn" onclick="closeModal();openTaskModal('${dk}')"><i class="ti ti-plus"></i> Task</button><button class="tool-btn" onclick="closeModal();openApptModal('${dk}')"><i class="ti ti-plus"></i> Appointment</button><button class="tool-btn" onclick="closeModal();openMeetingModal('${dk}')"><i class="ti ti-plus"></i> Minutes</button><button class="tool-btn" onclick="closeModal();openImportantModal()"><i class="ti ti-plus"></i> Date</button></div><div class="modal-btns"><button class="btn-cancel" onclick="closeModal()">Close</button><button class="btn-primary" onclick="selectDay(${y},${m},${d})">View full day</button></div></div></div>`}
+function openDayPreview(y,m,d,event){if(event)event.stopPropagation();const date=new Date(y,m,d);selectedDate=new Date(date);render();const dk=key(date);const items=getMonthlyPreviewItems(date,getTaskOccurrences(date),getApptOccurrences(date),getImportantOccurrences(date),getMeetingOccurrences(date));const rows=items.map(item=>renderPreviewRow(item)).join('')||`<div class="empty-note" style="padding:12px">Nothing planned for this date yet.</div>`;el('modal-root').innerHTML=`<div class="modal-overlay" onclick="if(event.target===this)closeModal()"><div class="modal"><h3><i class="ti ti-calendar-search"></i> ${DAYS[date.getDay()]}, ${MONTHS[date.getMonth()]} ${date.getDate()}</h3><div class="preview-date">A preview of this day's items.</div><div class="preview-list">${rows}</div><div class="preview-actions"><button class="tool-btn" onclick="closeModal();openTaskModal('${dk}')"><i class="ti ti-plus"></i> Task</button><button class="tool-btn" onclick="closeModal();openApptModal('${dk}')"><i class="ti ti-plus"></i> Appointment</button><button class="tool-btn" onclick="closeModal();openMeetingModal('${dk}')"><i class="ti ti-plus"></i> Minutes</button><button class="tool-btn" onclick="closeModal();openImportantModal()"><i class="ti ti-plus"></i> Date</button>${hlVisible()?`<button class="tool-btn" onclick="closeModal();hlOpenLeave('','${toInputDate(date)}')"><i class="ti ti-calendar-off"></i> Leave</button>`:''}</div><div class="modal-btns"><button class="btn-cancel" onclick="closeModal()">Close</button><button class="btn-primary" onclick="selectDay(${y},${m},${d})">View full day</button></div></div></div>`}
 function renderPreviewRow(item){let onclick='';if(item.type==='task')onclick=`openTaskModal('${item.originDk}',${item.index})`;if(item.type==='appointment')onclick=`openApptModal('${item.originDk}',${item.index})`;if(item.type==='important')onclick=`openImportantModal(${item.importantIndex})`;if(item.type==='meeting')onclick=`openMeetingModal('${item.originDk}',${item.index})`;const title=item.done?`<span class="item-text done">${escHtml(item.text)}</span>`:escHtml(item.text);return`<div class="preview-row" onclick="${onclick}"><div class="preview-icon" style="background:${item.bg};color:${item.color}"><i class="ti ${item.icon}"></i></div><div style="flex:1;min-width:0"><div class="item-main-text">${title}</div><div class="preview-meta"><span>${item.type==='task'?'Task':item.type==='appointment'?'Appointment':item.type==='meeting'?'Meeting minutes':'Important date'}</span><span>·</span><span>${escHtml(item.meta||'')}</span></div></div></div>`}
 function getWeeklyTaskOccurrences(d){const out=[];Object.keys(data).forEach(dk=>{if(!/^\d{4}-\d{1,2}-\d{1,2}$/.test(dk))return;const base=parseKey(dk);getDataByKey(dk).tasks.forEach((t,i)=>{const due=t.deadline?dateFromInputValue(t.deadline):null;const anchor=due||base;if(matchesRecurrence(anchor,d,t.recurrence))out.push({originDk:dk,index:i,item:t,occurrenceDk:key(d),baseDate:base,weeklyDate:anchor})})});return out}
 function renderWeeklyAllDayCell(d){const tasks=getWeeklyTaskOccurrences(d),imps=getImportantOccurrences(d),meetings=getMeetingOccurrences(d);const items=[];tasks.forEach(o=>items.push({kind:'task',originDk:o.originDk,index:o.index,occurrenceDk:o.occurrenceDk,item:o.item}));meetings.forEach(o=>items.push({kind:'meeting',originDk:o.originDk,index:o.index,item:o.item}));imps.forEach(o=>items.push({kind:'important',index:o.index,item:o.item}));const y=d.getFullYear(),m=d.getMonth(),day=d.getDate();let html=`<div class="week-all-day-cell" onclick="openDayPreview(${y},${m},${day},event)">`;items.slice(0,4).forEach(x=>{if(x.kind==='task'){const t=x.item,done=isTaskDone(t,x.occurrenceDk),c=TASK_COLORS[t.color??0]||TASK_COLORS[0];html+=`<div class="week-chip" onclick="event.stopPropagation();openTaskModal('${x.originDk}',${x.index})" style="background:${c.bg};color:${c.text}" title="${escHtml(t.text)}"><i class="ti ${done?'ti-check':'ti-checks'}"></i><span>${escHtml(t.text)}</span></div>`}else if(x.kind==='meeting'){const c=APPT_COLORS[MEETING_COLOR_INDEX];html+=`<div class="week-chip" onclick="event.stopPropagation();openMeetingModal('${x.originDk}',${x.index})" style="background:${c.bg};color:${c.text}" title="${escHtml(x.item.title)}"><i class="ti ti-notebook"></i><span>${escHtml(x.item.title)}</span></div>`}else{const id=x.item,c=DATE_COLORS[id.color??2];html+=`<div class="week-chip" onclick="event.stopPropagation();openImportantModal(${x.index})" style="background:${c.bg};color:${c.text}" title="${escHtml(id.title)}"><i class="ti ${id.icon||'ti-star'}"></i><span>${escHtml(id.title)}</span></div>`}});if(items.length>4)html+=`<div class="week-chip week-more-chip">+${items.length-4} more</div>`;return html+`</div>`}
@@ -447,8 +489,8 @@ function saveImportant(){const title=el('im-title').value.trim(),date=el('im-dat
 function toggleTask(originDk,index,occurrenceDk,event){if(event)event.stopPropagation();const t=getDataByKey(originDk).tasks[index];if(!t)return;if((t.recurrence||'none')==='none')t.done=!t.done;else{t.doneDates=t.doneDates||{};t.doneDates[occurrenceDk]=!t.doneDates[occurrenceDk]}saveData();render()}
 function deleteTask(dk,index,event){if(event)event.stopPropagation();if(!confirm('Delete this task?'))return;getDataByKey(dk).tasks.splice(index,1);saveData();render()}function deleteAppt(dk,index,event){if(event)event.stopPropagation();if(!confirm('Delete this appointment?'))return;getDataByKey(dk).appts.splice(index,1);saveData();render()}function deleteMeeting(dk,index,event){if(event)event.stopPropagation();if(!confirm('Delete these meeting minutes?'))return;getDataByKey(dk).meetings.splice(index,1);saveData();render()}function deleteImportant(index,event){if(event)event.stopPropagation();if(!confirm('Delete this important date?'))return;importantDates.splice(index,1);saveImportantData();render()}
 function exportPlanner(){const payload={version:3,exportedAt:new Date().toISOString(),data,importantDates};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`planner-backup-${toInputDate(today)}.json`;document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url)}
-function importPlanner(event){const file=event.target.files&&event.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=e=>{try{const imported=JSON.parse(e.target.result);if(!confirm('Import will replace planner data, including projects. Content Calendar records are not affected. Continue?'))return;data=imported.data||{};importantDates=imported.importantDates||imported.important||[];migrateAll();render()}catch{alert('Could not read this file. Use a valid planner JSON backup.')}};reader.readAsText(file);event.target.value=''}
-function clearPlannerData(){if(!confirm('This will permanently clear planner tasks, appointments, meeting minutes, important dates and projects. Content Calendar records are not affected. Continue?'))return;data={};importantDates=[];saveData();saveImportantData();render()}
+function importPlanner(event){const file=event.target.files&&event.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=e=>{try{const imported=JSON.parse(e.target.result);if(!confirm('Import will replace planner data, including projects and leave records. Content Calendar records are not affected. Continue?'))return;data=imported.data||{};importantDates=imported.importantDates||imported.important||[];migrateAll();render()}catch{alert('Could not read this file. Use a valid planner JSON backup.')}};reader.readAsText(file);event.target.value=''}
+function clearPlannerData(){if(!confirm('This will permanently clear planner tasks, appointments, meeting minutes, important dates, projects and leave records. Content Calendar records are not affected. Continue?'))return;data={};importantDates=[];saveData();saveImportantData();render()}
 
 /* ── OPTIONAL TIME FIELDS FOR TASKS, MEETING MINUTES & IMPORTANT DATES ───── */
 function normaliseOptionalHour(v){
@@ -550,7 +592,7 @@ function timedWeeklyItemClick(item){
 function renderWeeklyAllDayCell(d){
   const tasks=getWeeklyTaskOccurrences(d).filter(o=>!hasTime(o.item)),imps=getImportantOccurrences(d).filter(o=>!hasTime(o.item)),meetings=getMeetingOccurrences(d).filter(o=>!hasTime(o.item));
   const items=[];tasks.forEach(o=>items.push({kind:'task',originDk:o.originDk,index:o.index,occurrenceDk:o.occurrenceDk,item:o.item}));meetings.forEach(o=>items.push({kind:'meeting',originDk:o.originDk,index:o.index,item:o.item}));imps.forEach(o=>items.push({kind:'important',index:o.index,item:o.item}));
-  const y=d.getFullYear(),m=d.getMonth(),day=d.getDate();let html=`<div class="week-all-day-cell" onclick="openDayPreview(${y},${m},${day},event)">`;
+  const y=d.getFullYear(),m=d.getMonth(),day=d.getDate();let html=`<div class="week-all-day-cell${hlDayClass(d)}" onclick="openDayPreview(${y},${m},${day},event)">`+hlOnDate(d).map(hlWeekChip).join('');
   items.slice(0,4).forEach(x=>{if(x.kind==='task'){const t=x.item,done=isTaskDone(t,x.occurrenceDk),c=TASK_COLORS[t.color??0]||TASK_COLORS[0];html+=`<div class="week-chip" onclick="event.stopPropagation();openTaskModal('${x.originDk}',${x.index})" style="background:${c.bg};color:${c.text}" title="${escHtml(t.text)}"><i class="ti ${done?'ti-check':'ti-checks'}"></i><span>${escHtml(t.text)}</span></div>`}else if(x.kind==='meeting'){const c=APPT_COLORS[MEETING_COLOR_INDEX];html+=`<div class="week-chip" onclick="event.stopPropagation();openMeetingModal('${x.originDk}',${x.index})" style="background:${c.bg};color:${c.text}" title="${escHtml(x.item.title)}"><i class="ti ti-notebook"></i><span>${escHtml(x.item.title)}</span></div>`}else{const id=x.item,c=DATE_COLORS[id.color??2];html+=`<div class="week-chip" onclick="event.stopPropagation();openImportantModal(${x.index})" style="background:${c.bg};color:${c.text}" title="${escHtml(id.title)}"><i class="ti ${id.icon||'ti-star'}"></i><span>${escHtml(id.title)}</span></div>`}});
   if(items.length>4)html+=`<div class="week-chip week-more-chip">+${items.length-4} more</div>`;
   return html+`</div>`;
@@ -562,7 +604,7 @@ function renderWeekly(area){
   el('week-label').textContent=`${MONTHS[weekStart.getMonth()].slice(0,3)} ${weekStart.getDate()} – ${MONTHS[weekEnd.getMonth()].slice(0,3)} ${weekEnd.getDate()}, ${weekEnd.getFullYear()}`;
   const days=Array.from({length:7},(_,i)=>{const d=new Date(weekStart);d.setDate(d.getDate()+i);return d});
   let html='<div class="week-wrap"><div class="week-grid"><div class="week-corner"></div>';
-  days.forEach(d=>{html+=`<div class="week-col-header${isSameDay(d,today)?' today-col':''}" onclick="selectDay(${d.getFullYear()},${d.getMonth()},${d.getDate()})">${DAYS[d.getDay()]}<span class="wday-num">${d.getDate()}</span></div>`});
+  days.forEach(d=>{html+=`<div class="week-col-header${isSameDay(d,today)?' today-col':''}${hlDayClass(d)}" onclick="selectDay(${d.getFullYear()},${d.getMonth()},${d.getDate()})">${DAYS[d.getDay()]}<span class="wday-num">${d.getDate()}</span></div>`});
   html+='<div class="week-all-day-label">All-day<br><span>Items</span></div>';
   days.forEach(d=>{
     let cell=renderWeeklyAllDayCell(d),content=ccItemsOnDate(d);
@@ -574,7 +616,7 @@ function renderWeekly(area){
     const dayItems=getTimedWeeklyItems(d).map(o=>({...o,startHour:Math.max(HOUR_START,Number(o.startHour)),endHour:Math.min(HOUR_END,Number(o.endHour))})).filter(o=>Number.isFinite(o.startHour)&&o.endHour>o.startHour).sort((a,b)=>a.startHour-b.startHour||b.endHour-a.endHour);
     const groups=[];let group=[],end=-Infinity;
     dayItems.forEach(o=>{if(group.length&&o.startHour>=end){groups.push(group);group=[];end=-Infinity}group.push(o);end=Math.max(end,o.endHour)});if(group.length)groups.push(group);
-    html+=`<div class="week-hour-column${isSameDay(d,today)?' today-column':''}">`+ALL_HOURS.map(()=>`<div class="week-cell" onclick="selectDay(${d.getFullYear()},${d.getMonth()},${d.getDate()})"></div>`).join('');
+    html+=`<div class="week-hour-column${isSameDay(d,today)?' today-column':''}${hlDayClass(d)}">`+ALL_HOURS.map(()=>`<div class="week-cell" onclick="selectDay(${d.getFullYear()},${d.getMonth()},${d.getDate()})"></div>`).join('');
     groups.forEach(items=>{const laneEnds=[];items.forEach(o=>{let lane=laneEnds.findIndex(e=>e<=o.startHour);if(lane<0)lane=laneEnds.length;laneEnds[lane]=o.endHour;o.lane=lane});
       items.forEach(o=>{const c=o.color||APPT_COLORS[0],left=o.lane*100/laneEnds.length,width=100/laneEnds.length,top=(o.startHour-HOUR_START)*44,height=(o.endHour-o.startHour)*44;html+=`<div class="week-event" onclick="event.stopPropagation();${timedWeeklyItemClick(o)}" style="background:${c.bg};color:${c.text};left:calc(${left}% + 1px);width:calc(${width}% - 2px);top:${top+1}px;height:${height-2}px" title="${escHtml(o.title)} · ${timeRangeLabel(o)}"><span class="week-event-title">${escHtml(o.title)}</span><span class="week-event-time">${timeRangeLabel(o)}</span></div>`})
     });html+='</div>'
@@ -833,20 +875,147 @@ renderDashboard=function(area){
   const weekEnd=new Date(today);weekEnd.setDate(weekEnd.getDate()+7);const dueThisWeek=deadlines.filter(x=>x.deadlineDate<=startOfDay(weekEnd)).length;
   const approval=authUser&&hasWork?contentItems.filter(x=>x.status==='Sent for approval').length:'–';
   const workspaceMarkup=HF_WORKSPACES.map(w=>`<button class="workspace-option${w.id===hfWorkspace?' active':''}" aria-pressed="${w.id===hfWorkspace}" onclick="hfPickWorkspace('${w.id}')"><span class="workspace-dot" style="background:${w.color}"></span><i class="ti ${w.icon}"></i> ${w.label}</button>`).join('');
-  const focus=hfFocusTasks(tasks);
+  const focus=hfFocusTasks(tasks),leaveNow=hlOnDate(today),upcomingLeave=hlUpcoming();
   const taskAction=`<button class="add-btn" onclick="openTaskModal('${key(today)}')"><i class="ti ti-plus"></i> Add task</button>`;
   const statMarkup=hfStat('Open tasks',open.length,'ti-checks',"hfJumpPanel('tasks')")+hfStat('Appointments today',appts.length,'ti-calendar-event',"hfJumpPanel('appointments')")+hfStat('Task deadlines in 7 days',dueThisWeek,'ti-flag',"hfJumpPanel('deadlines')")+(hasWork?hfStat('Awaiting approval',approval,'ti-send','hfGoApproval()'):hfStat('Active projects',hfVisibleProjects().filter(p=>p.status!=='Completed').length,'ti-folder',"scrollToSection('projects-section')"));
   const left=hfDashboardPanel('tasks','Tasks & outstanding items','ti-checks',tasks,renderTaskRows,'No open or scheduled tasks.',taskAction,4)+hfDashboardPanel('appointments',"Today's appointments",'ti-calendar-event',appts,renderApptRows,'No appointments today.',`<button class="add-btn" onclick="openApptModal('${key(today)}')"><i class="ti ti-plus"></i> Add appointment</button>`,4)+hfDashboardPanel('meetings',"Today's meetings",'ti-notebook',meetings,renderMeetingRows,'No meetings today.',`<button class="add-btn" onclick="openMeetingModal('${key(today)}')"><i class="ti ti-plus"></i> Add minutes</button>`,3);
-  const right=hfDashboardPanel('deadlines','Upcoming deadlines','ti-flag',deadlines,renderUpcomingDeadlineRows,'No upcoming deadlines.', '',4)+hfDashboardPanel('dates','Important dates soon','ti-star',imps,renderUpcomingImportantRows,'No upcoming important dates.', '<button class="add-btn" onclick="openImportantModal()"><i class="ti ti-plus"></i> Add date</button>',4)+(hasWork?hfDashboardPanel('content','Content due today','ti-speakerphone',contents,ccContentRows,'No content due today.', '<button class="add-btn" onclick="scrollToSection(\'content-section\')"><i class="ti ti-arrow-right"></i> Open Content Calendar</button>',4):'');
-  area.innerHTML=`<div class="workspace-bar" aria-label="Choose workspace">${workspaceMarkup}</div><div class="section-card"><div class="command-head"><h3 class="command-title">Personal command centre</h3><div class="quick-actions"><button class="tool-btn" onclick="openTaskModal(key(today))"><i class="ti ti-plus"></i> Task</button><button class="tool-btn" onclick="openApptModal(key(today))"><i class="ti ti-calendar-plus"></i> Appointment</button><button class="tool-btn" onclick="hfOpenProject()"><i class="ti ti-folder-plus"></i> Project</button></div></div><div class="command-stats">${statMarkup}</div><div class="focus-card section-card"><div class="section-title"><i class="ti ti-target-arrow"></i> Top three priorities</div>${focus.length?renderTaskRows(focus):'<div class="empty-note">No open tasks in this workspace.</div>'}</div></div><div class="dashboard-columns" style="margin-top:12px"><div class="dashboard-column">${left}</div><div class="dashboard-column">${right}</div></div>`
+  const right=(hasWork?hfDashboardPanel('leave','Upcoming leave','ti-calendar-off',upcomingLeave,hlDashboardRows,'No leave scheduled.','<button class="add-btn" onclick="hlOpenLeave()"><i class="ti ti-plus"></i> Add leave</button>',3):'')+hfDashboardPanel('deadlines','Upcoming deadlines','ti-flag',deadlines,renderUpcomingDeadlineRows,'No upcoming deadlines.', '',4)+hfDashboardPanel('dates','Important dates soon','ti-star',imps,renderUpcomingImportantRows,'No upcoming important dates.', '<button class="add-btn" onclick="openImportantModal()"><i class="ti ti-plus"></i> Add date</button>',4)+(hasWork?hfDashboardPanel('content','Content due today','ti-speakerphone',contents,ccContentRows,'No content due today.', '<button class="add-btn" onclick="scrollToSection(\'content-section\')"><i class="ti ti-arrow-right"></i> Open Content Calendar</button>',4):'');
+  area.innerHTML=`<div class="workspace-bar" aria-label="Choose workspace">${workspaceMarkup}</div><div class="section-card"><div class="command-head"><h3 class="command-title">Personal command centre</h3><div class="quick-actions"><button class="tool-btn" onclick="openTaskModal(key(today))"><i class="ti ti-plus"></i> Task</button><button class="tool-btn" onclick="openApptModal(key(today))"><i class="ti ti-calendar-plus"></i> Appointment</button><button class="tool-btn" onclick="hfOpenProject()"><i class="ti ti-folder-plus"></i> Project</button>${hasWork?'<button class="tool-btn" onclick="hlOpenLeave()"><i class="ti ti-calendar-off"></i> Leave</button>':''}</div></div><div class="command-stats">${statMarkup}</div>${leaveNow.length?hlDayBanner(today,leaveNow):''}<div class="focus-card section-card"><div class="section-title"><i class="ti ti-target-arrow"></i> Top three priorities</div>${focus.length?renderTaskRows(focus):'<div class="empty-note">No open tasks in this workspace.</div>'}</div></div><div class="dashboard-columns" style="margin-top:12px"><div class="dashboard-column">${left}</div><div class="dashboard-column">${right}</div></div>`
 };
 /* Collapse page sections, preserve preference locally, and reopen on navigation. */
-const HF_SECTIONS={'projects-section':'projects-area','month-section':'month-area','week-section':'week-area','day-section':'day-area','meetings-section':'meetings-area','content-section':'content-area','data-section':'data-area'};
+const HF_SECTIONS={'projects-section':'projects-area','leave-section':'leave-area','month-section':'month-area','week-section':'week-area','day-section':'day-area','meetings-section':'meetings-area','content-section':'content-area','data-section':'data-area'};
 function hfApplySectionCollapse(id){const area=el(HF_SECTIONS[id]),btn=el('hf-collapse-'+id);if(!area||!btn)return;const closed=!!hfCollapsed[id];area.hidden=closed;btn.setAttribute('aria-expanded',String(!closed));btn.setAttribute('aria-label',closed?'Expand section':'Collapse section');btn.title=closed?'Expand section':'Collapse section';btn.innerHTML=`<i class="ti ti-chevron-${closed?'down':'up'}"></i>`}
 function hfToggleSection(id){hfCollapsed[id]=!hfCollapsed[id];localStorage.setItem('heartfaeries_collapsed_v2',JSON.stringify(hfCollapsed));hfApplySectionCollapse(id)}
 function hfInstallSectionButtons(){Object.keys(HF_SECTIONS).forEach(id=>{const section=el(id);if(!section)return;let btn=el('hf-collapse-'+id);if(!btn){const head=section.querySelector('.section-head');if(!head)return;btn=document.createElement('button');btn.id='hf-collapse-'+id;btn.className='section-collapse-btn';btn.type='button';btn.onclick=()=>hfToggleSection(id);head.appendChild(btn)}hfApplySectionCollapse(id)})}
 const hfScrollOriginal=scrollToSection;scrollToSection=function(id){if(HF_SECTIONS[id]&&hfCollapsed[id]){hfCollapsed[id]=false;localStorage.setItem('heartfaeries_collapsed_v2',JSON.stringify(hfCollapsed));hfApplySectionCollapse(id)}hfScrollOriginal(id)};
 const hfRenderOriginal=render;render=function(){hfRenderOriginal();hfRenderProjects(el('projects-area'));hfInstallSectionButtons();const nav=el('hf-nav-workspace');if(nav)nav.value=hfWorkspace};
+
+/* Leave records are stored in planner_data alongside project metadata.
+   Dates are local calendar dates; no assumed public holiday calendar or policy. */
+const HL_KEY='__heartfaeries_leave_v21';
+const HL_TYPES=[
+  {id:'AL',name:'Annual Leave'},{id:'CCL',name:'Childcare Leave'},
+  {id:'MC',name:'Medical Leave'},{id:'HL',name:'Hospitalisation Leave'},
+  {id:'ML',name:'Maternity Leave'},{id:'CL',name:'Compassionate Leave'},
+  {id:'NPL',name:'No-pay Leave'},{id:'TO',name:'Time Off'},
+  {id:'Other',name:'Other Leave'}
+];
+const HL_PARTS={full:'Full day',am:'Half day (AM)',pm:'Half day (PM)'};
+let hlYear=today.getFullYear(),hlEditId=null,hlExclusions=[];
+function hlVisible(){return ['all','work'].includes(hfWorkspace)}
+function hlType(id){return HL_TYPES.find(t=>t.id===id)||HL_TYPES[HL_TYPES.length-1]}
+function hlValidIso(s){return typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&!!dateFromInputValue(s)&&toInputDate(dateFromInputValue(s))===s}
+function hlRecords(){return Array.isArray(data?.[HL_KEY])?data[HL_KEY].filter(x=>x&&hfSafeId(x.id)&&hlValidIso(x.start)&&hlValidIso(x.end)&&x.end>=x.start&&['full','am','pm'].includes(x.part)&&(x.part==='full'||x.start===x.end)):[]}
+function hlById(id){return hlRecords().find(x=>x.id===id)}
+function hlStore(items){data[HL_KEY]=items;saveData()}
+function hlWeekday(d){return d.getDay()!==0&&d.getDay()!==6}
+function hlExcluded(record){return Array.isArray(record?.excludedDates)?[...new Set(record.excludedDates.filter(hlValidIso))]:[]}
+function hlIncludes(record,d){const iso=toInputDate(d);return iso>=record.start&&iso<=record.end&&(!record.weekdaysOnly||hlWeekday(d))&&!hlExcluded(record).includes(iso)}
+function hlOnDate(d){return hlVisible()?hlRecords().filter(r=>hlIncludes(r,d)):[]}
+function hlRawDayCount(start,end,weekdaysOnly){
+  if(end<start)return 0;
+  const a=dateFromInputValue(start),b=dateFromInputValue(end);
+  if(!a||!b)return 0;
+  // UTC date-number differences avoid daylight-saving effects on the day count.
+  const n=Math.round((Date.UTC(b.getFullYear(),b.getMonth(),b.getDate())-Date.UTC(a.getFullYear(),a.getMonth(),a.getDate()))/86400000)+1;
+  if(!weekdaysOnly)return n;
+  let total=Math.floor(n/7)*5;
+  for(let i=0;i<n%7;i++){const dow=(a.getDay()+i)%7;if(dow!==0&&dow!==6)total++}
+  return total
+}
+function hlEligibleCount(start,end,weekdaysOnly,excluded=[]){const base=hlRawDayCount(start,end,weekdaysOnly);if(!base)return 0;return Math.max(0,base-[...new Set(excluded)].filter(d=>hlValidIso(d)&&d>=start&&d<=end&&(!weekdaysOnly||hlWeekday(dateFromInputValue(d)))).length)}
+function hlCount(record,start=record.start,end=record.end){
+  const a=start>record.start?start:record.start,b=end<record.end?end:record.end;
+  return hlEligibleCount(a,b,record.weekdaysOnly,hlExcluded(record))*(record.part==='full'?1:0.5)
+}
+function hlFmtNum(n){return n.toLocaleString('en-SG',{maximumFractionDigits:1})}
+function hlCountText(n){return hlFmtNum(n)+' '+(n===1?'day':'days')}
+function hlDateRange(r){
+  const a=dateFromInputValue(r.start),b=dateFromInputValue(r.end);
+  if(r.start===r.end)return fmtDate(a);
+  if(a.getFullYear()===b.getFullYear())return MONTHS[a.getMonth()].slice(0,3)+' '+a.getDate()+' – '+MONTHS[b.getMonth()].slice(0,3)+' '+b.getDate()+', '+b.getFullYear();
+  return fmtDate(a)+' – '+fmtDate(b)
+}
+function hlChipLabel(r){return hlType(r.type).id+(r.part==='am'?' · AM':r.part==='pm'?' · PM':'')}
+function hlFlag(d){const r=hlOnDate(d);return !r.length?'':r.some(x=>x.part==='full')||r.some(x=>x.part==='am')&&r.some(x=>x.part==='pm')?'full':'half'}
+function hlDayClass(d){const f=hlFlag(d);return f?' leave-'+f:''}
+function hlUpcoming(){if(!hlVisible())return[];const iso=toInputDate(today);return hlRecords().filter(r=>r.end>=iso&&hlCount(r,iso,r.end)>0).sort((a,b)=>a.start.localeCompare(b.start)||a.end.localeCompare(b.end))}
+function hlConflict(r,ignoreId=''){return hlRecords().find(old=>old.id!==ignoreId&&hlEligibleCount(r.start>old.start?r.start:old.start,r.end<old.end?r.end:old.end,!!r.weekdaysOnly||!!old.weekdaysOnly,[...hlExcluded(r),...hlExcluded(old)])>0&&(r.part==='full'||old.part==='full'||r.part===old.part))}
+function hlFormValue(){
+  return{type:el('hl-type')?.value||'AL',part:el('hl-part')?.value||'full',start:el('hl-start')?.value||'',end:el('hl-end')?.value||'',weekdaysOnly:!!el('hl-weekdays')?.checked,excludedDates:[...hlExclusions],notes:el('hl-notes')?.value.trim()||''}
+}
+function hlValidate(r){
+  if(!HL_TYPES.some(t=>t.id===r.type))return'Choose a leave type.';
+  if(!['full','am','pm'].includes(r.part))return'Choose a valid duration.';
+  if(!hlValidIso(r.start)||!hlValidIso(r.end)||r.end<r.start)return'Choose a valid start and end date.';
+  if(r.part!=='full'&&r.start!==r.end)return'Half-day leave must be recorded for a single date.';
+  if(hlCount(r)<=0)return'No eligible days in this range. Turn off weekdays only if you work weekends.';
+  const clash=hlConflict(r,hlEditId||'');
+  if(clash)return'This overlaps '+hlType(clash.type).name+' ('+hlDateRange(clash)+'). Edit the existing record or choose a different date or half-day.';
+  return''
+}
+function hlRefreshPreview(){
+  const p=el('hl-preview');if(!p)return;const r=hlFormValue(),err=hlValidate(r);p.className='leave-preview'+(err?' error':'');p.textContent=err||hlCountText(hlCount(r))+' of '+hlType(r.type).name+' · '+HL_PARTS[r.part]
+}
+function hlDatesChanged(){
+  const a=el('hl-start'),b=el('hl-end'),part=el('hl-part').value;
+  b.disabled=part!=='full';if(part!=='full'||!b.value||b.value<a.value)b.value=a.value;
+  if(a.value)b.min=a.value;hlExclusions=hlExclusions.filter(d=>d>=a.value&&d<=b.value);hlRenderExclusions();hlRefreshPreview()
+}
+function hlRenderExclusions(){const box=el('hl-excluded-list');if(!box)return;box.innerHTML=hlExclusions.length?hlExclusions.map(d=>`<button class="tool-btn" type="button" onclick="hlRemoveExclusion('${d}')">${fmtDate(dateFromInputValue(d))} <i class="ti ti-x"></i></button>`).join(''):'<span class="form-hint">No excluded dates.</span>'}
+function hlAddExclusion(){const d=el('hl-exclude-date').value,r=hlFormValue();if(!hlValidIso(d)||d<r.start||d>r.end)return alert('Choose a date inside this leave range.');if(!hlExclusions.includes(d))hlExclusions.push(d);hlExclusions.sort();el('hl-exclude-date').value='';hlRenderExclusions();hlRefreshPreview()}
+function hlRemoveExclusion(d){hlExclusions=hlExclusions.filter(x=>x!==d);hlRenderExclusions();hlRefreshPreview()}
+function hlOpenLeave(id='',startDate=''){
+  if(!hlVisible())hfPickWorkspace('work');
+  const r=hlById(id);hlEditId=r?.id||null;hlExclusions=hlExcluded(r);
+  const start=r?.start||(hlValidIso(startDate)?startDate:toInputDate(today));
+  el('modal-root').innerHTML=`<div class="modal-overlay" onclick="if(event.target===this)closeModal()"><div class="modal"><h3><i class="ti ti-calendar-off"></i> ${r?'Edit leave':'Add leave'}</h3>
+  <div class="form-row-2"><div class="form-row" style="margin:0"><label>Leave type</label><select id="hl-type" onchange="hlRefreshPreview()">${HL_TYPES.map(t=>`<option value="${t.id}"${t.id===(r?.type||'AL')?' selected':''}>${t.name} (${t.id})</option>`).join('')}</select></div><div class="form-row" style="margin:0"><label>Duration</label><select id="hl-part" onchange="hlDatesChanged()">${Object.entries(HL_PARTS).map(([k,v])=>`<option value="${k}"${k===(r?.part||'full')?' selected':''}>${v}</option>`).join('')}</select></div></div>
+  <div class="form-row-2"><div class="form-row" style="margin:0"><label>Start date</label><input id="hl-start" type="date" value="${start}" onchange="hlDatesChanged()"></div><div class="form-row" style="margin:0"><label>End date (inclusive)</label><input id="hl-end" type="date" value="${r?.end||start}" onchange="hlDatesChanged()"></div></div>
+  <div class="form-row"><label class="leave-check-row"><input id="hl-weekdays" type="checkbox"${r?.weekdaysOnly===false?'':' checked'} onchange="hlRefreshPreview()"> Weekdays only (Monday–Friday)</label><div class="form-hint">Weekends are skipped when selected. Public holidays are not automatically excluded.</div></div>
+  <div class="form-row"><label>Exclude individual dates (optional)</label><div style="display:flex;gap:7px"><input id="hl-exclude-date" type="date" aria-label="Date to exclude" style="min-width:0;flex:1"><button type="button" class="tool-btn" onclick="hlAddExclusion()"><i class="ti ti-plus"></i> Exclude</button></div><div id="hl-excluded-list" class="leave-excluded-list"></div><div class="form-hint">Use this for public holidays or any date you don't need to take leave.</div></div>
+  <div class="form-row"><label>Notes (optional)</label><textarea id="hl-notes" rows="3" placeholder="e.g. Family trip, time-off reference">${escHtml(r?.notes||'')}</textarea></div>
+  <div id="hl-preview" class="leave-preview" aria-live="polite"></div>
+  <div class="modal-btns">${r?'<button class="btn-cancel" onclick="hlDeleteLeave(hlEditId)">Delete leave</button>':''}<button class="btn-cancel" onclick="closeModal()">Cancel</button><button class="btn-primary" onclick="hlSaveLeave()">Save leave</button></div></div></div>`;
+  hlDatesChanged();el('hl-type').focus()
+}
+function hlSaveLeave(){
+  const r=hlFormValue(),err=hlValidate(r);if(err){hlRefreshPreview();return alert(err)}
+  const existing=hlById(hlEditId),record={...r,id:existing?.id||ccUuid(),createdAt:existing?.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString()};
+  hlStore(hlRecords().filter(x=>x.id!==record.id).concat(record));hlYear=Number(record.start.slice(0,4));closeModal();render()
+}
+function hlDeleteLeave(id){if(!hlById(id)||!confirm('Delete this leave entry?'))return;hlStore(hlRecords().filter(r=>r.id!==id));closeModal();render()}
+function hlRow(r,count=hlCount(r),showNotes=true){
+  const t=hlType(r.type);
+  return `<div class="leave-row" onclick="hlOpenLeave('${r.id}')" title="Edit leave"><div class="leave-icon"><i class="ti ti-calendar-off"></i></div><div class="leave-description"><div class="leave-label">${t.name} <span class="leave-pill">${t.id}</span></div><div class="leave-meta"><span>${hlDateRange(r)}</span><span>·</span><span>${HL_PARTS[r.part]}</span>${r.weekdaysOnly&&r.start!==r.end?'<span>· weekdays only</span>':''}${hlExcluded(r).length?`<span>· ${hlExcluded(r).length} excluded</span>`:''}</div>${showNotes&&r.notes?`<div class="leave-notes">${escHtml(r.notes)}</div>`:''}</div><span class="leave-duration">${hlCountText(count)}</span></div>`
+}
+function hlDashboardRows(items){return '<div class="leave-list">'+items.map(r=>hlRow(r,hlCount(r),false)).join('')+'</div>'}
+function hlDayBanner(d,items){return `<div class="leave-banner"><div><i class="ti ti-calendar-off"></i> <strong>${isSameDay(d,today)?'On leave today':'Leave scheduled'} · ${items.map(r=>hlType(r.type).name+(r.part==='full'?' (Full day)':r.part==='am'?' (AM)':' (PM)')).join(', ')}</strong></div><button class="tool-btn" onclick="hlOpenLeave('${items[0].id}')">View leave</button></div>`}
+function hlWeekChip(r){return `<div class="week-chip leave-chip" onclick="event.stopPropagation();hlOpenLeave('${r.id}')" title="${hlType(r.type).name} · ${HL_PARTS[r.part]}"><i class="ti ti-calendar-off"></i><span>${hlChipLabel(r)}</span></div>`}
+function hlYearChange(dir){hlYear=Math.min(9999,Math.max(1000,hlYear+dir));hlRenderLeave(el('leave-area'))}
+function hlRenderLeave(area){
+  if(!area)return;
+  if(!hlVisible()){area.innerHTML='<div class="section-card"><div class="empty-note">Leave is part of your Work workspace.</div><button class="add-btn" onclick="hfPickWorkspace(\'work\')"><i class="ti ti-briefcase"></i> Switch to Work</button></div>';return}
+  const start=String(hlYear)+'-01-01',end=String(hlYear)+'-12-31';
+  const records=hlRecords().map(r=>({r,count:hlCount(r,start,end)})).filter(x=>x.count>0).sort((a,b)=>a.r.start.localeCompare(b.r.start)||a.r.part.localeCompare(b.r.part));
+  const total=records.reduce((a,x)=>a+x.count,0),types=HL_TYPES.map(t=>({t,count:records.filter(x=>x.r.type===t.id).reduce((a,x)=>a+x.count,0)})).filter(x=>x.count>0);
+  const tiles=types.length?types.map(x=>`<div class="leave-summary-tile"><strong>${hlFmtNum(x.count)}</strong><span>${x.t.name} (${x.t.id})</span></div>`).join(''):'<div class="empty-note">No leave recorded for this year.</div>';
+  area.innerHTML=`<div class="leave-toolbar"><div class="leave-year"><button class="btn-icon" onclick="hlYearChange(-1)" aria-label="Previous leave year"><i class="ti ti-chevron-left"></i></button><span>${hlYear}</span><button class="btn-icon" onclick="hlYearChange(1)" aria-label="Next leave year"><i class="ti ti-chevron-right"></i></button><button class="tool-btn" onclick="hlYear=today.getFullYear();hlRenderLeave(el('leave-area'))">This year</button></div><span class="sync-pill offline">${records.length} ${records.length===1?'entry':'entries'}</span></div>
+  <div class="leave-summary"><div class="section-card leave-total"><div class="section-title"><i class="ti ti-calendar-off"></i> Recorded leave days</div><div class="leave-total-num">${hlFmtNum(total)}</div><div class="form-hint">Recorded time off in ${hlYear}, not your HR entitlement or remaining balance.</div></div><div class="section-card"><div class="section-title">Breakdown by leave type</div><div class="leave-type-summary">${tiles}</div></div></div>
+  <div class="section-card"><div class="section-title"><i class="ti ti-list"></i> Leave entries · ${hlYear}</div><div class="form-hint" style="margin-bottom:10px">Counts use the days falling within the selected year. Click an entry to edit or delete it.</div><div class="leave-list">${records.length?records.map(x=>hlRow(x.r,x.count)).join(''):'<div class="empty-note">No leave to show yet.</div>'}</div><button class="add-btn" onclick="hlOpenLeave(\'\',String(hlYear)===String(today.getFullYear())?toInputDate(today):String(hlYear)+\'-01-01\')"><i class="ti ti-plus"></i> Add leave</button></div>`
+}
+/* Calendar display hooks add informational leave chips without changing existing
+   task/appointment recurrence, scheduling, completion or content sync. */
+const hlOriginalMonthlyItems=getMonthlyPreviewItems;
+getMonthlyPreviewItems=function(d,t,a,i,m){return hlOnDate(d).map(r=>({type:'leave',leaveId:r.id,text:hlChipLabel(r),meta:hlType(r.type).name+' · '+HL_PARTS[r.part],icon:'ti-calendar-off',bg:'#e4f1e8',color:'#2e5a44'})).concat(hlOriginalMonthlyItems(d,t,a,i,m))};
+const hlOriginalMonthChip=renderMonthChip;
+renderMonthChip=function(item){if(item.type!=='leave')return hlOriginalMonthChip(item);return `<div class="cal-chip leave-chip" onclick="event.stopPropagation();hlOpenLeave('${item.leaveId}')" title="${escHtml(item.meta)}"><i class="ti ti-calendar-off"></i><span>${escHtml(item.text)}</span></div>`};
+const hlOriginalPreviewRow=renderPreviewRow;
+renderPreviewRow=function(item){if(item.type!=='leave')return hlOriginalPreviewRow(item);const r=hlById(item.leaveId);return r?hlRow(r,hlCount(r),false):''};
+const hlOriginalDaily=renderDaily;
+renderDaily=function(area){hlOriginalDaily(area);if(!area)return;const list=hlOnDate(selectedDate);if(list.length)area.insertAdjacentHTML('afterbegin',hlDayBanner(selectedDate,list));const add=el('hl-day-add');if(add)add.hidden=!hlVisible()};
+const hlOriginalRender=render;
+render=function(){hlOriginalRender();hlRenderLeave(el('leave-area'))};
 
 render();initSupabaseAuth();setInterval(()=>{const now=new Date(),newDay=!isSameDay(now,today);if(newDay){today.setTime(now.getTime());render()}else renderGreeting()},60000);
 </script>
